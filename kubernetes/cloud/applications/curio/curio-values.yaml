@@ -1,0 +1,58 @@
+fullnameOverride: curio
+
+image:
+  repository: ghcr.io/zazathomas/curio
+  tag: sha-bce4e3c
+
+serviceAccount:
+  create: false
+
+secrets:
+  existingSecret: curio-env
+  create: false
+
+# The overlay retains the existing shared RWX export-queue PVC.
+persistence:
+  enabled: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65534
+  runAsGroup: 65534
+  fsGroup: 65534
+  seccompProfile:
+    type: RuntimeDefault
+
+server:
+  replicaCount: 1
+  port: 3000
+  livenessProbe:
+    path: /healthz
+  readinessProbe:
+    path: /readyz
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+exportWorker:
+  enabled: true
+  replicaCount: 1
+  queueDir: /data/export-queue
+  networkPolicy:
+    enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+# Keep the existing Gateway API route; do not introduce new resources.
+ingress:
+  enabled: false
+podDisruptionBudget:
+  enabled: false

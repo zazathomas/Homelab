@@ -1,0 +1,158 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: curio
+  namespace: curio
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  strategy:
+    $patch: replace
+    type: Recreate
+  selector:
+    matchLabels:
+      # Deployment selectors are immutable; keep the selectors used on OKE.
+      app.kubernetes.io/instance: null
+  template:
+    metadata:
+      annotations: null
+      labels:
+        app.kubernetes.io/instance: null
+    spec:
+      serviceAccountName: null
+      containers:
+        - name: curio
+          imagePullPolicy: null
+          ports:
+            - $patch: replace
+            - name: http
+              containerPort: 3000
+          securityContext:
+            privileged: null
+          resources:
+            limits:
+              cpu: null
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: curio.z3cyber.dev
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            initialDelaySeconds: null
+            periodSeconds: null
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: curio.z3cyber.dev
+          readinessProbe:
+            initialDelaySeconds: null
+            periodSeconds: null
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: curio.z3cyber.dev
+          volumeMounts:
+            - $patch: replace
+            - name: data
+              mountPath: /data
+            - name: export-queue
+              mountPath: /data/export-queue
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - $patch: replace
+        - name: data
+          emptyDir: {}
+        - name: export-queue
+          persistentVolumeClaim:
+            claimName: curio-export-queue
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: curio-export-worker
+  namespace: curio
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: null
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: null
+    spec:
+      serviceAccountName: null
+      enableServiceLinks: false
+      containers:
+        - name: export-worker
+          imagePullPolicy: null
+          # Use the image entrypoint (dumb-init) as before.
+          command: null
+          args:
+            - node
+            - /app/export-worker/dist/index.js
+            - --queue
+            - /data/export-queue
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: EXPORT_NO_NETWORK
+              value: "1"
+            - name: CHROMIUM_PATH
+              value: /usr/bin/chromium
+            - name: HOME
+              value: /tmp
+            - name: XDG_CONFIG_HOME
+              value: /tmp
+            - name: XDG_CACHE_HOME
+              value: /tmp
+          securityContext:
+            privileged: null
+          volumeMounts:
+            - name: export-queue
+              mountPath: /data/export-queue
+              subPath: null
+      volumes:
+        - name: data
+          $patch: delete
+        - name: export-queue
+          persistentVolumeClaim:
+            claimName: curio-export-queue
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: curio
+  namespace: curio
+spec:
+  type: null
+  selector:
+    app.kubernetes.io/instance: null
+  ports:
+    - $patch: replace
+    - name: http
+      port: 3000
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: curio-export-worker-deny-all
+  namespace: curio
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: null
+  ingress: null
+  egress: null

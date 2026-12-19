@@ -1,0 +1,60 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - external-secrets.yaml
+  - database.yaml
+  - export-queue-pvc.yaml
+  - routes.yaml
+
+helmCharts:
+  - name: curio
+    repo: oci://ghcr.io/zazathomas/charts
+    version: 1.0.0-main.10
+    releaseName: curio
+    namespace: curio
+    valuesFile: curio-values.yaml
+
+patches:
+  # Keep the existing hashed ConfigMap and do not add a headless worker Service.
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: curio-config
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: curio-export-worker
+  # The upstream templates leave namespace assignment to Helm.
+  - target:
+      labelSelector: app.kubernetes.io/managed-by=Helm
+    patch: |-
+      - op: add
+        path: /metadata/namespace
+        value: curio
+  - path: workload-patches.yaml
+
+configMapGenerator:
+  - name: curio-config
+    namespace: curio
+    literals:
+      - NODE_ENV=production
+      - BASE_URL=https://curio.z3cyber.dev
+      - RENDER_ORIGIN=https://curio-render.z3cyber.dev
+      - AUTH_MODE=oidc
+      - OIDC_ISSUER=https://sso.z3cyber.dev/realms/homelab
+      - OIDC_CLIENT_ID=curio
+      - POLICY_PUBLIC_LINKS=false
+      - ASSET_STORE=s3
+      - S3_BUCKET=curio-assets
+      - S3_REGION=us-east-1
+      - S3_ENDPOINT=http://rustfs-svc.rustfs.svc.cluster.local:9000
+      - S3_PREFIX=curio/assets
+      - S3_FORCE_PATH_STYLE=true
+      - EXPORT_WORKER_MODE=queue
+      - EXPORT_QUEUE_DIR=/data/export-queue
