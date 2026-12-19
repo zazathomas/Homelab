@@ -1,6 +1,6 @@
 # Keycloak
 
-Keycloak runs in the `keycloak` namespace at `https://sso.z3cyber.tech`, realm `homelab`. It is a single replica backed by a two-instance CloudNativePG cluster in `databases`.
+Keycloak runs in the `keycloak` namespace at `https://sso.z3cyber.dev`, realm `homelab`. It is a single replica backed by a two-instance CloudNativePG cluster in `databases`.
 
 ## Components
 
@@ -13,7 +13,7 @@ Keycloak runs in the `keycloak` namespace at `https://sso.z3cyber.tech`, realm `
 | `databases` | Cluster `keycloak-db` | Two instances on `nfs-csi` |
 | `databases` | ScheduledBackup `keycloak-db-backup` | Daily at 02:15 UTC, seven-day retention |
 
-TLS is terminated by the Gateway using `z3cyber-tech-cert-tls`. The HTTP-to-HTTPS redirect is defined in `kubernetes/cloud/applications/envoy-gateway/cf-http-redirect.yaml`.
+TLS is terminated by the Gateway using `z3cyber-dev-cert-tls`. The HTTP-to-HTTPS redirect is defined in `kubernetes/cloud/applications/envoy-gateway/cf-http-redirect.yaml`.
 
 ## Install
 
@@ -30,7 +30,7 @@ kubectl --context "$K" -n keycloak rollout status sts/keycloak --timeout=10m
 kubectl --context "$K" -n databases get cluster keycloak-db
 kubectl --context "$K" get httproute keycloak-route -n keycloak
 curl -s -o /dev/null -w "%{http_code}\n" \
-  https://sso.z3cyber.tech/realms/homelab/.well-known/openid-configuration
+  https://sso.z3cyber.dev/realms/homelab/.well-known/openid-configuration
 ```
 
 ## Configuration
@@ -41,7 +41,7 @@ The StatefulSet uses the `keycloak-secret` keys `admin_user`, `admin_password`, 
 jdbc:postgresql://keycloak-db-rw.databases.svc:5432/keycloak
 ```
 
-`KC_HOSTNAME` must remain `https://sso.z3cyber.tech`; it must match the route hostname and the issuer advertised by the realm.
+`KC_HOSTNAME` must remain `https://sso.z3cyber.dev`; it must match the route hostname and the issuer advertised by the realm.
 
 ## Database recovery
 
