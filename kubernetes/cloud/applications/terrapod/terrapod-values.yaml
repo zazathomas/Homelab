@@ -21,10 +21,10 @@ api:
           name: terrapod-r2-credentials
           key: ACCESS_SECRET_KEY
   config:
-    external_url: https://terrapod.z3cyber.tech
-    public_webhook_url: https://terrapod.z3cyber.tech/webhooks/
+    external_url: https://terrapod.z3cyber.dev
+    public_webhook_url: https://terrapod.z3cyber.dev/webhooks/
     auth:
-      callback_base_url: https://terrapod.z3cyber.tech
+      callback_base_url: https://terrapod.z3cyber.dev
     vcs:
       github:
         existingSecret: terrapod-credentials

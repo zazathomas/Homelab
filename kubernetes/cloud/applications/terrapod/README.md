@@ -1,6 +1,6 @@
 # Terrapod
 
-Terrapod runs in `terrapod` at `https://terrapod.z3cyber.tech`. Its PostgreSQL cluster and CloudNativePG backup resources run in `databases`. The application has its own one-replica Dragonfly resource in `terrapod`. Application credentials come from OCI Vault through namespace-local `terrapod-credentials` Secrets.
+Terrapod runs in `terrapod` at `https://terrapod.z3cyber.dev`. Its PostgreSQL cluster and CloudNativePG backup resources run in `databases`. The application has its own one-replica Dragonfly resource in `terrapod`. Application credentials come from OCI Vault through namespace-local `terrapod-credentials` Secrets.
 
 The runner listener is enabled with one replica. The declarative bootstrap job creates the `default` agent pool, and the listener joins it using the OCI-backed `terrapod-listener-token` Secret.
 
@@ -26,7 +26,7 @@ Do not put the join token directly in `terrapod-values.yaml` or commit the gener
 
 ## Webhooks
 
-VCS webhooks and run-task callbacks use `https://terrapod.z3cyber.tech/webhooks/`. The dedicated HTTPRoute matches that prefix, strips `/webhooks/`, and sends the resulting API paths through `terrapod-web:3000`:
+VCS webhooks and run-task callbacks use `https://terrapod.z3cyber.dev/webhooks/`. The dedicated HTTPRoute matches that prefix, strips `/webhooks/`, and sends the resulting API paths through `terrapod-web:3000`:
 
 - `/webhooks/api/terrapod/v1/vcs-events`
 - `/webhooks/api/terrapod/v1/task-stage-results`
@@ -75,7 +75,7 @@ The restored PostgreSQL roles and password hashes come from the physical backup.
 |---|---|
 | `terrapod-values.yaml` | Helm values, database connection, storage, webhook URL, and HMAC Secret references |
 | `terrapod-api-tmpdir-patch.yaml` | Writable 5Gi node-local scratch volume for the API |
-| `terrapod-route.yaml` | Main UI/API HTTPRoute for `terrapod.z3cyber.tech` |
+| `terrapod-route.yaml` | Main UI/API HTTPRoute for `terrapod.z3cyber.dev` |
 | `terrapod-webhook-route.yaml` | Main-host `/webhooks/` HTTPRoute with prefix rewrite |
 | `terrapod-credentials-external-secret.yaml` | Application credentials in `terrapod` |
 | `terrapod-listener-token-external-secret.yaml` | OCI-backed agent-pool join token in `terrapod` |
@@ -85,6 +85,10 @@ The restored PostgreSQL roles and password hashes come from the physical backup.
 | `terrapod-db-restore-example.yaml` | Manual restore/PITR template |
 | `terrapod-dragonfly.yaml` | Application-owned Redis-compatible cache |
 | `terrapod-r2-external-secret.yaml` | R2 credentials for application storage |
+
+## Upgrading to Terrapod 2.0
+
+Terrapod is now running chart and images `2.0.1`. The preflight, migration, validation, and GitOps follow-up are recorded in [UPGRADE-2.0.md](UPGRADE-2.0.md).
 
 ## Install
 

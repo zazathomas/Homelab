@@ -30,7 +30,7 @@ patches:
       name: terrapod-api
 
   # Helm templates omit metadata.namespace for these namespaced resources.
-  # Keep the database resources in databases while placing the application in terrapod.
+  # Keep database resources in databases and the application in terrapod.
   - target:
       kind: ServiceAccount
       name: terrapod
@@ -144,9 +144,9 @@ patches:
         value: terrapod
 
 helmCharts:
-- name: terrapod
-  namespace: terrapod
-  repo: oci://ghcr.io/mattrobinsonsre
-  version: 1.11.1
-  releaseName: terrapod
-  valuesFile: terrapod-values.yaml
+  - name: terrapod
+    namespace: terrapod
+    repo: oci://ghcr.io/mattrobinsonsre
+    version: 2.0.1
+    releaseName: terrapod
+    valuesFile: terrapod-values.yaml

@@ -11,7 +11,7 @@ spec:
     group: gateway.networking.k8s.io
     kind: Gateway
   hostnames:
-  - "terrapod.z3cyber.tech"
+  - "terrapod.z3cyber.dev"
   rules:
   - backendRefs:
     - name: terrapod-web
