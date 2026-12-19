@@ -6,20 +6,20 @@ metadata:
   namespace: wg-easy
 spec:
   parentRefs:
-  - name: cf-envoy-gw
-    namespace: gateway
-    group: gateway.networking.k8s.io	
-    kind: Gateway
+    - name: cf-envoy-gw
+      namespace: gateway
+      group: gateway.networking.k8s.io
+      kind: Gateway
   hostnames:
-  - "wg-cloud.z3cyber.tech"
+    - wg.z3cyber.dev
   rules:
-  - backendRefs:
-      - name: wg-easy-http
-        port: 51821
-        group: ''	
-        kind: Service
-        weight: 1
-    matches:	
-      - path:	
-          type: PathPrefix	
-          value: /
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: wg-easy-http
+          port: 51821
+          group: ""
+          kind: Service
+          weight: 1

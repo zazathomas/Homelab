@@ -1,6 +1,6 @@
 # wg-easy
 
-wg-easy runs as a single StatefulSet in `wg-easy`. The web UI is exposed at `wg-cloud.z3cyber.tech`; WireGuard UDP traffic uses port `51820` through the `nlb-envoy-gw` Gateway. IPv6 is disabled with `DISABLE_IPV6=true`.
+wg-easy runs as a single StatefulSet in `wg-easy`. The web UI is exposed at `wg-cloud.z3cyber.dev`; WireGuard UDP traffic uses port `51820` through the `nlb-envoy-gw` Gateway. IPv6 is disabled with `DISABLE_IPV6=true`.
 
 ## Install and verify
 

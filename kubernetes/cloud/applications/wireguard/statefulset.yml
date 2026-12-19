@@ -34,7 +34,7 @@ spec:
               value: "true"
             - name: DISABLE_IPV6
               value: "true"
-          image: ghcr.io/wg-easy/wg-easy:15.4.0
+          image: ghcr.io/wg-easy/wg-easy:15.5.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 51820
